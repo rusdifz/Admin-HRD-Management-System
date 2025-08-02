@@ -1,0 +1,1424 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model SequelizeMeta {
+  name String @id @unique(map: "name") @db.VarChar(255)
+}
+
+model admin_profiles {
+  id            BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  admin_id      BigInt    @db.UnsignedBigInt
+  phone_number  String?
+  address       String?   @db.Text
+  profile_photo String?   @db.Text
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+  users         users     @relation(fields: [admin_id], references: [id], onDelete: Cascade, map: "admin_profiles_admin_id_foreign")
+
+  @@index([admin_id], map: "admin_profiles_admin_id_foreign")
+}
+
+model apply_job {
+  id               String   @id @db.VarChar(255)
+  job_post_id      String?  @db.VarChar(255)
+  job_seeker_id    BigInt?
+  status_step      String?  @db.VarChar(255)
+  createdAt        DateTime @db.DateTime(0)
+  updatedAt        DateTime @db.DateTime(0)
+  selection_path   String?  @db.VarChar(255)
+  finaly_selection Int?
+
+  jobSeeker        job_seeker?        @relation(fields: [job_seeker_id], references: [user_id])
+  jobPost          job_post?          @relation(fields: [job_post_id], references: [id])
+  apply_job_answer apply_job_answer[]
+}
+
+model apply_job_answer {
+  id                      String   @id @db.VarChar(255)
+  job_seeker_id           BigInt?
+  apply_job_id            String?  @db.VarChar(255)
+  job_post_id             String?  @db.VarChar(255)
+  pretest_modul_detail_id String?  @db.VarChar(255)
+  pretest_question_id     String?  @db.VarChar(255)
+  answer                  String?  @db.VarChar(255)
+  file                    String?  @db.VarChar(255)
+  duration                String?  @db.VarChar(255)
+  createdAt               DateTime @db.DateTime(0)
+  updatedAt               DateTime @db.DateTime(0)
+  scoring                 Int?
+  job_specialist_id       Int?
+
+  jobSeeker          job_seeker?           @relation(fields: [job_seeker_id], references: [user_id])
+  applyJob           apply_job?            @relation(fields: [apply_job_id], references: [id])
+  jobPost            job_post?             @relation(fields: [job_post_id], references: [id])
+  pretestModulDetail pretest_modul_detail? @relation(fields: [pretest_modul_detail_id], references: [id])
+  pretestQuestion    freetest_question?    @relation(fields: [pretest_question_id], references: [id])
+}
+
+model apply_job_schedule {
+  id          String    @id @db.VarChar(255)
+  job_post_id String?   @db.VarChar(255)
+  link        String?   @db.VarChar(255)
+  start_date  DateTime? @db.DateTime(0)
+  end_date    DateTime? @db.DateTime(0)
+  status      String?   @db.VarChar(255)
+  createdAt   DateTime  @db.DateTime(0)
+  updatedAt   DateTime  @db.DateTime(0)
+
+  jobPost                   job_post?                   @relation(fields: [job_post_id], references: [id])
+  apply_job_schedule_detail apply_job_schedule_detail[]
+}
+
+model apply_job_schedule_detail {
+  id                    String    @id @db.VarChar(255)
+  apply_job_schedule_id String?   @db.VarChar(255)
+  date                  DateTime? @db.DateTime(0)
+  time                  String?   @db.VarChar(255)
+  job_seeker_id         BigInt?
+  is_used               String?   @db.VarChar(255)
+  createdAt             DateTime  @db.DateTime(0)
+  updatedAt             DateTime  @db.DateTime(0)
+
+  applyJobSchedule apply_job_schedule? @relation(fields: [apply_job_schedule_id], references: [id])
+  jobSeeker        job_seeker?         @relation(fields: [job_seeker_id], references: [user_id])
+}
+
+model apply_job_score {
+  id                      String   @id @db.VarChar(255)
+  job_seeker_id           BigInt?
+  job_post_id             String?  @db.VarChar(255)
+  pretest_modul_detail_id String?  @db.VarChar(255)
+  score                   String?  @db.VarChar(255)
+  createdAt               DateTime @db.DateTime(0)
+  updatedAt               DateTime @db.DateTime(0)
+  duration                String?  @db.VarChar(255)
+
+  jobSeeker          job_seeker?           @relation(fields: [job_seeker_id], references: [user_id])
+  jobPost            job_post?             @relation(fields: [job_post_id], references: [id])
+  pretestModulDetail pretest_modul_detail? @relation(fields: [pretest_modul_detail_id], references: [id])
+}
+
+model blast_notifications {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  recipent_id String
+  sender_id   BigInt?
+  type_user   String?
+  title       String?
+  content     String?   @db.Text
+  date        DateTime? @db.DateTime(0)
+  created_at  DateTime? @db.Timestamp(0)
+  updated_at  DateTime? @db.Timestamp(0)
+  is_read     String?
+}
+
+model certificate_job_seeker {
+  id               BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  job_seeker_id    BigInt?
+  certificate_name String?  @db.VarChar(255)
+  organizer        String?  @db.VarChar(255)
+  scores           String?  @db.VarChar(255)
+  certificate_year String?  @db.VarChar(255)
+  createdAt        DateTime @db.DateTime(0)
+  updatedAt        DateTime @db.DateTime(0)
+
+  jobSeeker job_seeker? @relation(fields: [job_seeker_id], references: [user_id])
+}
+
+model detail_message {
+  id              Int      @id @default(autoincrement())
+  room_message_id Int?
+  sender_id       Int?
+  opening_text    String?  @db.VarChar(255)
+  main_text       String?  @db.VarChar(255)
+  closing_text    String?  @db.VarChar(255)
+  file            String?  @db.VarChar(255)
+  is_read         String?  @db.VarChar(255)
+  createdAt       DateTime @db.DateTime(0)
+  updatedAt       DateTime @db.DateTime(0)
+
+  room_message room_message? @relation(fields: [room_message_id], references: [id])
+}
+
+model document_job_seeker {
+  id               BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  job_seeker_id    BigInt?  @unique
+  curriculum_vitae String?  @db.VarChar(255)
+  photo            String?  @db.VarChar(255)
+  ktp              String?  @db.VarChar(255)
+  kk               String?  @db.VarChar(255)
+  npwp             String?  @db.VarChar(255)
+  bpjs             String?  @db.VarChar(255)
+  createdAt        DateTime @db.DateTime(0)
+  updatedAt        DateTime @db.DateTime(0)
+
+  jobSeeker job_seeker? @relation(fields: [job_seeker_id], references: [user_id])
+}
+
+model document_tracking {
+  id                    Int                 @id @default(autoincrement())
+  job_provider_id       String?             @db.VarChar(255)
+  batch_remuneration_id String?             @db.VarChar(255)
+  employee_id           String?
+  file                  String?             @db.VarChar(255)
+  status                String?             @db.VarChar(255)
+  createdAt             DateTime            @db.DateTime(0)
+  updatedAt             DateTime            @db.DateTime(0)
+  employee              employee?           @relation("EmployeeToDocumentTracking", fields: [employee_id], references: [id])
+  batch_remuneration    remuneration_batch? @relation("BatchRemunToDocumentTracking", fields: [batch_remuneration_id], references: [id])
+  job_provider          job_provider?       @relation("JobProviderToDocumentTracking", fields: [job_provider_id], references: [id])
+}
+
+model education_job_seeker {
+  id                BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  job_seeker_id     BigInt?
+  institute_name    String?   @db.VarChar(255)
+  degree            String?   @db.VarChar(255)
+  education_program String?   @db.VarChar(255)
+  start_study       DateTime? @db.Date
+  end_study         DateTime? @db.Date
+  ipk               String?   @db.VarChar(255)
+  createdAt         DateTime  @db.DateTime(0)
+  updatedAt         DateTime  @db.DateTime(0)
+
+  jobSeeker job_seeker? @relation(fields: [job_seeker_id], references: [user_id])
+}
+
+model employee {
+  id                            String    @id @db.VarChar(255)
+  registration_number_employees String?   @db.VarChar(255)
+  job_provider_id               String?   @db.VarChar(255)
+  job_seeker_id                 BigInt?   @unique @db.UnsignedBigInt // ini harusnya nama kolomnya user_id 
+  job_level_id                  BigInt?
+  job_specialist_id             Int?
+  employee_type                 String?   @db.VarChar(255)
+  salary                        String?   @db.VarChar(255)
+  start_date                    DateTime? @db.DateTime(0)
+  end_date                      DateTime? @db.DateTime(0)
+  selection_type                String?   @db.VarChar(255)
+  new_hiring                    String?   @db.VarChar(255)
+  is_active                     String?   @db.VarChar(255)
+  createdAt                     DateTime  @db.DateTime(0)
+  updatedAt                     DateTime  @db.DateTime(0)
+  job_post_id                   String?   @db.VarChar(255)
+  ptkp_status                   String?   @db.VarChar(255)
+  company_registration_number   String?   @db.VarChar(255)
+
+  payslip_history payslip_history[]
+  users           users?            @relation(fields: [job_seeker_id], references: [id])
+  job_seeker      job_seeker[]
+  remuneration_detail remuneration_detail[] 
+  documentTracking    document_tracking[]   @relation("EmployeeToDocumentTracking")
+  job_provider        job_provider?         @relation(fields: [job_provider_id], references: [id])
+  job_post            job_post?             @relation(fields: [job_post_id], references: [id])
+  temporary_files temporary_files[]
+
+  // users users[]
+}
+
+model employee_addition_payment {
+  id                    String   @id @db.VarChar(255)
+  batch_remuneration_id String?  @db.VarChar(255)
+  employee_id           String?  @db.VarChar(255)
+  title                 String?  @db.VarChar(255)
+  note                  String?  @db.VarChar(255)
+  amount                String?  @db.VarChar(255)
+  is_user               String?  @db.VarChar(255)
+  status                String?  @db.VarChar(255)
+  createdAt             DateTime @db.DateTime(0)
+  updatedAt             DateTime @db.DateTime(0)
+
+//  employee employee? @relation(fields: [employee_id], references: [id])
+  remuneration_batch    remuneration_batch? @relation(fields: [batch_remuneration_id], references: [id])
+}
+
+model employee_deduction_payment {
+  id                    String   @id @db.VarChar(255)
+  batch_remuneration_id String?  @db.VarChar(255)
+  employee_id           String?  @db.VarChar(255)
+  title                 String?  @db.VarChar(255)
+  note                  String?  @db.VarChar(255)
+  amount                String?  @db.VarChar(255)
+  is_user               String?  @db.VarChar(255)
+  status                String?  @db.VarChar(255)
+  createdAt             DateTime @db.DateTime(0)
+  updatedAt             DateTime @db.DateTime(0)
+
+//  employee employee? @relation(fields: [employee_id], references: [id])
+  remuneration_batch    remuneration_batch? @relation(fields: [batch_remuneration_id], references: [id])
+}
+
+model experience_job_seeker {
+  id                  BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  job_seeker_id       BigInt?
+  department          String?   @db.VarChar(255)
+  company_name        String?   @db.VarChar(255)
+  employment_contract String?   @db.VarChar(255)
+  start_working       DateTime? @db.Date
+  end_working         DateTime? @db.Date
+  location            String?   @db.VarChar(255)
+  createdAt           DateTime  @db.DateTime(0)
+  updatedAt           DateTime  @db.DateTime(0)
+
+  jobSeeker job_seeker? @relation(fields: [job_seeker_id], references: [user_id])
+}
+
+model failed_jobs {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid       String   @unique(map: "failed_jobs_uuid_unique")
+  connection String   @db.Text
+  queue      String   @db.Text
+  payload    String   @db.LongText
+  exception  String   @db.LongText
+  failed_at  DateTime @default(now()) @db.Timestamp(0)
+}
+
+model freetest_modul {
+  id                String                    @id @db.VarChar(255)
+  job_provider_id   String?                   @db.VarChar(255)
+  modul_name        String?                   @db.VarChar(255)
+  active            freetest_modul_active?    @default(Unactive)
+  createdAt         DateTime                  @db.DateTime(0)
+  updatedAt         DateTime                  @db.DateTime(0)
+  deletedAt         DateTime?                 @db.DateTime(0)
+  created_by        freetest_modul_createdby? @default(job_provider)
+  job_specialist_id BigInt?
+
+  jobProvider          job_provider?          @relation(fields: [job_provider_id], references: [id])
+  pretest_modul_detail pretest_modul_detail[]
+}
+
+model freetest_multiple_choice_answer {
+  id                   String    @id @db.VarChar(255)
+  freetest_question_id String    @db.VarChar(255)
+  alphabet             String?   @db.VarChar(255)
+  text                 String?   @db.VarChar(255)
+  is_correction        String?   @db.VarChar(255)
+  createdAt            DateTime  @db.DateTime(0)
+  updatedAt            DateTime  @db.DateTime(0)
+  deletedAt            DateTime? @db.DateTime(0)
+
+  freetestQuestion freetest_question? @relation(fields: [freetest_question_id], references: [id])
+}
+
+model freetest_question {
+  id                      String    @id @db.VarChar(255)
+  pretest_modul_detail_id String?   @db.VarChar(255)
+  question                String?   @db.VarChar(255)
+  createdAt               DateTime  @db.DateTime(0)
+  updatedAt               DateTime  @db.DateTime(0)
+  deletedAt               DateTime? @db.DateTime(0)
+
+  freetest_multiple_choice_answer freetest_multiple_choice_answer[]
+  modulDetail                     pretest_modul_detail?             @relation(fields: [pretest_modul_detail_id], references: [id])
+  apply_job_answer                apply_job_answer[]
+}
+
+model grade_default {
+  id          String    @id @db.VarChar(255)
+  category_id String?   @db.VarChar(255)
+  name        String?   @db.VarChar(255)
+  deletedAt   DateTime? @db.DateTime(0)
+  createdAt   DateTime  @db.DateTime(0)
+  updatedAt   DateTime  @db.DateTime(0)
+
+  kategori master_category? @relation(fields: [category_id], references: [id])
+}
+
+model grade_selection {
+  id          String   @id @db.VarChar(255)
+  job_post_id String?  @db.VarChar(255)
+  category_id String?  @db.VarChar(255)
+  grade_name  String?  @db.VarChar(255)
+  status      String?  @db.VarChar(255)
+  createdAt   DateTime @db.DateTime(0)
+  updatedAt   DateTime @db.DateTime(0)
+
+  jobPost               job_post?               @relation(fields: [job_post_id], references: [id])
+  kategori              master_category?        @relation(fields: [category_id], references: [id])
+  grade_selection_score grade_selection_score[]
+}
+
+model grade_selection_score {
+  id                 String   @id @db.VarChar(255)
+  job_post_id        String?  @db.VarChar(255)
+  job_seeker_id      BigInt?
+  grade_selection_id String?  @db.VarChar(255)
+  score              String?  @db.VarChar(255)
+  createdAt          DateTime @db.DateTime(0)
+  updatedAt          DateTime @db.DateTime(0)
+
+  jobPost        job_post?        @relation(fields: [job_post_id], references: [id])
+  jobSeeker      job_seeker?      @relation(fields: [job_seeker_id], references: [user_id])
+  gradeSelection grade_selection? @relation(fields: [grade_selection_id], references: [id])
+}
+
+model help_centers {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  category   String?
+  content    String?   @db.Text
+  file       String?   @db.Text
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model job_post {
+  id                   String    @id @db.VarChar(255)
+  job_provider_id      String?   @db.VarChar(255)
+  job_title            String?   @db.VarChar(255)
+  job_type             String?   @db.VarChar(255)
+  start_date           DateTime? @db.DateTime(0)
+  end_date             DateTime? @db.DateTime(0)
+  job_level_id         BigInt?
+  number_of_candidates String?   @db.VarChar(255)
+  job_specialist_id    BigInt?
+  job_location_id      BigInt?
+  experience_id        BigInt
+  workplace_type       String?   @db.VarChar(255)
+  start_from_salary    String?   @db.VarChar(255)
+  end_from_salary      String?   @db.VarChar(255)
+  description          String?   @db.VarChar(2000)
+  start_post           DateTime? @db.DateTime(0)
+  closed_post          DateTime? @db.DateTime(0)
+  status_approve       String?   @db.VarChar(255)
+  drafting             String?   @db.VarChar(255)
+  status_active        String?   @db.VarChar(255)
+  createdAt            DateTime  @db.DateTime(0)
+  updatedAt            DateTime  @db.DateTime(0)
+
+  jobProvider               job_provider?               @relation(fields: [job_provider_id], references: [id])
+  apply_job                 apply_job[]
+  pretest_modul_detail_used pretest_modul_detail_used[]
+  pretest_modul_used        pretest_modul_used[]
+  apply_job_score           apply_job_score[]
+  temporary_countdown       temporary_countdown[]
+  quantitative_score        quantitative_score[]
+  apply_job_answer          apply_job_answer[]
+  apply_job_schedule        apply_job_schedule[]
+  grade_selection           grade_selection[]
+  grade_selection_score     grade_selection_score[]
+  link_result_inteview      link_result_inteview[]
+
+  masterJobSpecialist master_job_specialists? @relation(fields: [job_specialist_id], references: [id])
+  masterJobLevels     master_job_levels?      @relation(fields: [job_level_id], references: [id])
+  masterJobLocation   master_job_locations?   @relation(fields: [job_location_id], references: [id])
+  masterExperience    master_experiences?     @relation(fields: [experience_id], references: [id])
+  jobPostEducation    job_post_education[]
+  jobPostBenefit      job_post_benefit[]
+  employees           employee[]
+}
+
+model job_post_benefit {
+  id          String   @id @db.VarChar(255)
+  job_post_id String?  @db.VarChar(255)
+  benefit_id  BigInt?
+  createdAt   DateTime @db.DateTime(0)
+  updatedAt   DateTime @db.DateTime(0)
+
+  jobPost        job_post?        @relation(fields: [job_post_id], references: [id])
+  masterBenefits master_benefits? @relation(fields: [benefit_id], references: [id])
+}
+
+model job_post_education {
+  id           String   @id @db.VarChar(255)
+  job_post_id  String   @db.VarChar(255)
+  education_id BigInt
+  createdAt    DateTime @db.DateTime(0)
+  updatedAt    DateTime @db.DateTime(0)
+
+  jobPost         job_post?         @relation(fields: [job_post_id], references: [id])
+  masterEducation master_education? @relation(fields: [education_id], references: [id])
+}
+
+model job_post_reject {
+  id          Int      @id @default(autoincrement())
+  job_post_id String?  @db.VarChar(255)
+  reason      String?  @db.VarChar(255)
+  admin_id    BigInt   @db.UnsignedBigInt
+  createdAt   DateTime @db.DateTime(0)
+  updatedAt   DateTime @db.DateTime(0)
+}
+
+model job_provider {
+  id        String   @id @default(uuid()) @db.VarChar(255)
+  name      String?  @db.VarChar(255)
+  createdAt DateTime @db.DateTime(0)
+  updatedAt DateTime @db.DateTime(0)
+
+  payslip_history           payslip_history[]
+  remuneration_batch        remuneration_batch?
+  room_message              room_message[]
+  job_post                  job_post[]
+  freetest_modul            freetest_modul[]
+  pretest_modul_detail_used pretest_modul_detail_used[]
+  pretest_modul_used        pretest_modul_used[]
+
+  documentTracking document_tracking[] @relation("JobProviderToDocumentTracking")
+  users            users[]             @relation(name: "JobProviderToUsers")
+  employee         employee[]
+
+  m_d_saltabs m_d_saltabs[]
+  m_d_bpjstks m_d_bpjstks[]
+
+  m_d_bpjskes    m_d_bpjskes[]
+  m_d_pajaks     m_d_pajaks[]
+  m_d_pajaks_old m_d_pajaks_old[]
+
+  m_d_merge_all_ta m_d_merge_all_ta[]
+}
+
+model job_seeker {
+  // id                       BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  id                       String    @id @default(uuid()) @db.VarChar(255)
+  user_id                  BigInt?   @unique
+  place_birth              String?   @db.VarChar(255)
+  date_birth               DateTime? @db.DateTime(0)
+  linkedin                 String?   @db.VarChar(255)
+  handphone                String?   @db.VarChar(255)
+  residential_address      String?   @db.VarChar(255)
+  address_on_identity_card String?   @db.VarChar(255)
+  marital_status           String?   @db.VarChar(255)
+  identity_number          String?   @db.VarChar(255)
+  npwp_number              String?   @db.VarChar(255)
+  bpjskes                  String?   @db.VarChar(255)
+  bpjstik                  String?   @db.VarChar(255)
+  bank_account_number      String?   @db.VarChar(255)
+  work_position            String?   @db.VarChar(255)
+  salary_exspectation      String?   @db.VarChar(255)
+  createdAt                DateTime  @db.DateTime(0)
+  updatedAt                DateTime  @db.DateTime(0)
+  bank_account_name        String?   @db.VarChar(255)
+  bank_name                String?   @db.VarChar(255)
+  emergency_name           String?   @db.VarChar(255)
+  emergency_number         String?   @db.VarChar(255)
+  emergency_status         String?   @db.VarChar(255)
+  scope                    String?   @db.VarChar(255)
+  gender                   String?   @db.VarChar(255)
+  bootcamp                 String?   @db.VarChar(255)
+
+  user                      users?                      @relation(fields: [user_id], references: [id])
+  certificate_job_seeker    certificate_job_seeker[]
+  document_job_seeker       document_job_seeker?
+  education_job_seeker      education_job_seeker[]
+  experience_job_seeker     experience_job_seeker[]
+  additional_file_jobseeker additional_file_jobseeker[]
+  apply_job                 apply_job[]
+  apply_job_answer          apply_job_answer[]
+  apply_job_score           apply_job_score[]
+  grade_selection_score     grade_selection_score[]
+  temporary_countdown       temporary_countdown[]
+  quantitative_score        quantitative_score[]
+  apply_job_schedule_detail apply_job_schedule_detail[]
+  link_result_inteview      link_result_inteview[]
+
+  // employee employee? @relation(fields: [id], references: [job_seeker_id])
+  // employee   employee? @relation(fields: [employeeId], references: [id])
+ // employeeId String?   @db.VarChar(255)
+  //employee   employee? @relation(fields: [employeeId], references: [id])
+   employee employee? @relation(fields: [user_id], references: [job_seeker_id], map: "job_seeker_to_employee_fk")
+}
+
+model jobs {
+  id           BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  queue        String
+  payload      String @db.LongText
+  attempts     Int    @db.UnsignedTinyInt
+  reserved_at  Int?   @db.UnsignedInt
+  available_at Int    @db.UnsignedInt
+  created_at   Int    @db.UnsignedInt
+
+  @@index([queue], map: "jobs_queue_index")
+}
+
+model link_result_inteview {
+  id            String   @id @db.VarChar(255)
+  job_post_id   String?  @db.VarChar(255)
+  job_seeker_id BigInt?
+  url           String?  @db.VarChar(255)
+  createdAt     DateTime @db.DateTime(0)
+  updatedAt     DateTime @db.DateTime(0)
+
+  jobPost   job_post?   @relation(fields: [job_post_id], references: [id])
+  jobSeeker job_seeker? @relation(fields: [job_seeker_id], references: [user_id])
+}
+
+model m_d_bpjskes_old {
+  id                BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id           String?
+  service           String?
+  tahun             String?
+  bulan             String?
+  jenis_client      String?
+  client            String?
+  product_digital   String?
+  skema             String?
+  employment_status String?
+  nik_metranet      String?
+  nik_ktp           String?
+  nama              String?
+  npp               String?
+  hubungan_keluarga String?
+  premi_karyawan    String?
+  premi_perusahaan  String?
+  total_premi       String?
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+}
+
+model m_d_bpjstks_old {
+  id                BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id           String?
+  service           String?
+  tahun             String?
+  bulan             String?
+  jenis_client      String?
+  client            String?
+  product_digital   String?
+  skema             String?
+  employment_status String?
+  nik_metranet      String?
+  nik_ktp           String?
+  nama              String?
+  gaji_pokok        String?
+  jkk_perusahaan    String?
+  jkm_perusahaan    String?
+  jht_perusahaan    String?
+  jp_perusahaan     String?
+  total_perusahaan  String?
+  jht_karyawan      String?
+  jp_karyawan       String?
+  total_karyawan    String?
+  total_iuran       String?
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+}
+
+model m_d_merge_all_ta_deleted {
+  id                           String    @id
+  user_id                      String?
+  tahun                        String?
+  bulan                        String?
+  jenis_client                 String?
+  client                       String?
+  product_digital_id           String?
+  skema                        String?
+  employment_status            String?
+  nik_metranet                 String?
+  employee_id                  String?   @db.VarChar(255)
+  role                         String?
+  gaji_pokok                   Decimal?  @db.Decimal(15, 2)
+  tunjangan_posisi             Decimal?  @db.Decimal(15, 2)
+  overtime                     Decimal?  @db.Decimal(15, 2)
+  rapel                        Decimal?  @db.Decimal(15, 2)
+  kompensasi_akhir_kontrak     Decimal?  @db.Decimal(15, 2)
+  thr                          Decimal?  @db.Decimal(15, 2)
+  bonus                        Decimal?  @db.Decimal(15, 2)
+  lain_lain                    Decimal?  @db.Decimal(15, 2)
+  pajak                        Decimal?  @db.Decimal(15, 2)
+  total_1                      Decimal?  @db.Decimal(15, 2)
+  potongan_absen               Decimal?  @db.Decimal(15, 2)
+  pengiriman_fasilitas_kantor  Decimal?  @db.Decimal(15, 2)
+  kliring                      Decimal?  @db.Decimal(15, 2)
+  keterangan_lain_lain         Decimal?  @db.Decimal(15, 2)
+  bpjstk_iuran_jht_2_00        Decimal?  @db.Decimal(15, 2)
+  bpjstk_iuran_jp_1_00         Decimal?  @db.Decimal(15, 2)
+  total_iuran_bpstk_karyawan   Decimal?  @db.Decimal(15, 2)
+  premi_bpjskes                Decimal?  @db.Decimal(15, 2)
+  total_2                      Decimal?  @db.Decimal(15, 2)
+  bpjstk_iuran_jkk_0_24        Decimal?  @db.Decimal(15, 2)
+  bpjstk_iuran_jkm_0_30        Decimal?  @db.Decimal(15, 2)
+  bpjstk_iuran_jht_3_70        Decimal?  @db.Decimal(15, 2)
+  bpjstk_iuran_jp_2_00         Decimal?  @db.Decimal(15, 2)
+  total_iuran_bpstk_perusahaan Decimal?  @db.Decimal(15, 2)
+  premi_bpjskes_2              Decimal?  @db.Decimal(15, 2)
+  total_3                      Decimal?  @db.Decimal(15, 2)
+  total_4                      Decimal?  @db.Decimal(15, 2)
+  total_5                      Decimal?  @db.Decimal(15, 2)
+  created_at                   DateTime? @db.Timestamp(0)
+  updated_at                   DateTime? @db.Timestamp(0)
+}
+
+
+model m_d_merge_product{
+  id                          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                     String?   @db.VarChar(191)
+  tahun                       String?   @db.VarChar(4)
+  bulan                       String?   @db.VarChar(20)
+  jenis_client                String?   @db.VarChar(255)
+  jenis_client_id             String?   @db.VarChar(191)
+  client                      String?   @db.VarChar(255)
+  client_id                   String?   @db.VarChar(191)
+  product_digital             String?   @db.VarChar(255)
+  product_digital_id          String?   @db.VarChar(191)
+  skema                       String?   @db.VarChar(255)
+  contract                    Int?
+  intern                      Int?
+  freelance                   Int?
+  total_sdm                   Int?
+  gaji_pokok                  Decimal?  @db.Decimal(15, 0)
+  tunjangan_posisi            Decimal?  @db.Decimal(15, 0)
+  kompensasi_akhir_kontrak    Decimal?  @db.Decimal(15, 0)
+  thr                         Decimal?  @db.Decimal(15, 0)
+  overtime                    Decimal?  @db.Decimal(15, 0)
+  rapel_gaji                  Decimal?  @db.Decimal(15, 0)
+  performance_bonus           Decimal?  @db.Decimal(15, 0)
+  lain_lain                   Decimal?  @db.Decimal(15, 0)
+  keterangan_lain_lain        Decimal?  @db.Decimal(15, 0)
+  total_allowance             Decimal?  @db.Decimal(15, 0)
+  potongan_absen              Decimal?  @db.Decimal(15, 0)
+  pengiriman_fasilitas_kantor Decimal?  @db.Decimal(15, 0)
+  kriling                     Decimal?  @db.Decimal(15, 0)
+  jht_karyawan                Decimal?  @db.Decimal(15, 0)
+  jp_karyawan                 Decimal?  @db.Decimal(15, 0)
+  total_iuran_bpstk_karyawan  Decimal?  @db.Decimal(15, 0)
+  premi_bpjskes_karyawan      Decimal?  @db.Decimal(15, 0)
+  total_deduction             Decimal?  @db.Decimal(15, 0)
+  jkk_perusahaan              Decimal?  @db.Decimal(15, 0)
+  jkm_perusahaan              Decimal?  @db.Decimal(15, 0)
+  jht_perusahaan              Decimal?  @db.Decimal(15, 0)
+  jp_perusahaan               Decimal?  @db.Decimal(15, 0)
+  total_iuran_bpstk_perusahaan Decimal?  @db.Decimal(15, 0)
+  premi_bpjskes_perusahaan    Decimal?  @db.Decimal(15, 0)
+  pajak                       Decimal?  @db.Decimal(15, 0)
+  tanggungan_perusahaan       Decimal?  @db.Decimal(15, 0)
+  nett_salary                 Decimal?  @db.Decimal(15, 0)
+  total_biaya                 Decimal?  @db.Decimal(15, 0)
+  created_at                  DateTime? @default(now()) @db.Timestamp(0)
+  updated_at                  DateTime? @updatedAt @db.Timestamp(0)
+}
+
+model m_d_merges_old {
+  id                       BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                  String?
+  tahun                    String?
+  bulan                    String?
+  jenis_client             String?
+  client                   String?
+  product_digital          String?
+  skema                    String?
+  employment_status        String?
+  nik_metranet             String?
+  nik_ktp                  String?
+  nama                     String?
+  role                     String?
+  gaji_pokok               String?
+  tunjangan_posisi         String?
+  kompensasi_akhir_kontrak String?
+  thr                      String?
+  overtime                 String?
+  rapel                    String?
+  bonus                    String?
+  lain_lain                String?
+  keterangan_lain_lain     String?
+  total_addition           String?
+  kliring                  String?
+  potongan_absen           String?
+  lain_lain_d              String?
+  keterangan_lain_lain_d   String?
+  iuran_jht_d              String?
+  iuran_jp_d               String?
+  premi_bpjskes_d          String?
+  total_deduction          String?
+  iuran_jkk_tp             String?
+  iuran_jkm_tp             String?
+  iuran_jp_tp              String?
+  total_iuran              String?
+  premi_bpjskes_tp         String?
+  pajak                    String?
+  tanggungan_perusahaan    String?
+  nett_salary              String?
+  tani                     String?
+  created_at               DateTime? @db.Timestamp(0)
+  updated_at               DateTime? @db.Timestamp(0)
+}
+
+model m_d_pajaks_old {
+  id                 BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id            String?
+  service            String?
+  tipe               String?
+  tahun              String?
+  bulan              String?
+  jenis_client       String?
+  client             String?
+  product_digital_id String?       @db.VarChar(255)
+  skema              String?
+  employment_status  String?
+  nik_metranet       String?
+  nik_ktp            String?
+  nama               String?
+  nilai              String?
+  created_at         DateTime?     @db.Timestamp(0)
+  updated_at         DateTime?     @db.Timestamp(0)
+  job_provider       job_provider? @relation(fields: [product_digital_id], references: [id])
+}
+
+model m_d_saltabs_old {
+  id                          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                     String?
+  service                     String?
+  tahun                       String?
+  bulan                       String?
+  jenis_client                String?
+  client                      String?
+  product_digital             String?
+  skema                       String?
+  employment_status           String?
+  nik_metranet                String?
+  nik_ktp                     String?
+  nama                        String?
+  gaji_pokok                  String?
+  tunjangan_posisi            String?
+  tunjangan_kompetensi        String?
+  overtime                    String?
+  rapel_gaji                  String?
+  kompensasi_akhir_kontrak    String?
+  thr                         String?
+  performance_bonus           String?
+  lain_lain                   String?
+  keterangan_lain_lain        String?
+  total_addition              String?
+  potongan_absen              String?
+  pengiriman_fasilitas_kantor String?
+  other                       String?
+  other_1                     String?
+  other_2                     String?
+  total_deduction             String?
+  salary                      String?
+  created_at                  DateTime? @db.Timestamp(0)
+  updated_at                  DateTime? @db.Timestamp(0)
+}
+
+model m_d_merge_all_ta {
+  id                          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  no                          Int?
+  tahun                       String?
+  bulan                       String?
+  jenis_client                String?
+  client                      String?
+  skema                       String?
+  employment_status           String?
+  nik_metranet                String?
+  name                        String?
+  gaji_pokok                  Decimal?  @db.Decimal(15, 0)
+  tunjangan_posisi            Decimal?  @db.Decimal(15, 0)
+  tunjangan_kompetensi        Decimal?  @db.Decimal(15, 0)
+  overtime                    Decimal?  @db.Decimal(15, 0)
+  rapel_gaji                  Decimal?  @db.Decimal(15, 0)
+  kompensasi_akhir_kontrak    Decimal?  @db.Decimal(15, 0)
+  thr                         Decimal?  @db.Decimal(15, 0)
+  performance_bonus           Decimal?  @db.Decimal(15, 0)
+  lain_lain                   Decimal?  @db.Decimal(15, 0)
+  keterangan_lain_lain        Decimal?  @db.Decimal(15, 0)
+  potongan_absen              Decimal?  @db.Decimal(15, 0)
+  pengiriman_fasilitas_kantor Decimal?  @db.Decimal(15, 0)
+  other_1                     Decimal?  @db.Decimal(15, 0)
+  other_2                     Decimal?  @db.Decimal(15, 0)
+  premi_karyawan              Decimal?  @db.Decimal(15, 0)
+  premi_perusahaan            Decimal?  @db.Decimal(15, 0)
+  jht_karyawan                Decimal?  @db.Decimal(15, 0)
+  jp_karyawan                 Decimal?  @db.Decimal(15, 0)
+  total_karyawan              Decimal?  @db.Decimal(15, 0)
+  jkk_perusahaan              Decimal?  @db.Decimal(15, 0)
+  jht_perusahaan              Decimal?  @db.Decimal(15, 0)
+  jp_perusahaan               Decimal?  @db.Decimal(15, 0)
+  jkm_perusahaan              Decimal?  @db.Decimal(15, 0)
+  total_perusahaan            Decimal?  @db.Decimal(15, 0)
+  pajak                       Decimal?  @db.Decimal(15, 0)
+  kriling                     Decimal?  @db.Decimal(15, 0)
+  total_allowance             Decimal?  @db.Decimal(15, 0)
+  total_deduction             Decimal?  @db.Decimal(15, 0)
+  tanggungan_perusahaan       Decimal?  @db.Decimal(15, 0)
+  nett_salary                 Decimal?  @db.Decimal(15, 0)
+  total_biaya                 Decimal?  @db.Decimal(15, 0)
+  total_bpjs_perusahaan       Decimal?  @db.Decimal(15, 0)
+  role                        String?
+  created_at                  DateTime? @db.Timestamp(0)
+  updated_at         DateTime? @db.Timestamp(0)
+
+  job_provider   job_provider? @relation(fields: [product_digital_id], references: [id])
+  product_digital_id String?       @db.VarChar(255)
+}
+
+model m_d_bpjskes {
+  id                 BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id            String?
+  name               String?
+  tahun              String?
+  bulan              String?
+  jenis_client       String?
+  client             String?
+  product_digital_id String?   @db.VarChar(255)
+  skema              String?
+  employment_status  String?
+  nik_metranet       String?
+  nik_ktp            String?
+  employee_id        String?
+  premi_karyawan     String?
+  premi_perusahaan   String?
+  total_premi        String?
+  created_at         DateTime? @db.Timestamp(0)
+  updated_at         DateTime? @db.Timestamp(0)
+
+  job_provider job_provider? @relation(fields: [product_digital_id], references: [id])
+}
+
+model m_d_bpjstks {
+  id                 BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id            String?
+  // service String?
+  name               String?
+  tahun              String?
+  bulan              String?
+  jenis_client       String?
+  client             String?
+  product_digital_id String?   @db.VarChar(255)
+  skema              String?
+  employment_status  String?
+  nik_metranet       String?
+  nik_ktp            String?
+  employee_id        String?
+  gaji_pokok         String?
+  jkk_perusahaan     String?
+  jkm_perusahaan     String?
+  jht_perusahaan     String?
+  jp_perusahaan      String?
+  total_perusahaan   String?
+  jht_karyawan       String?
+  jp_karyawan        String?
+  total_karyawan     String?
+  total_iuran        String?
+  created_at         DateTime? @db.Timestamp(0)
+  updated_at         DateTime? @db.Timestamp(0)
+
+  job_provider job_provider? @relation(fields: [product_digital_id], references: [id])
+}
+
+model m_d_pajaks {
+  id                 BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id            String?
+  name               String?
+  // service            String?
+  // tipe               String?
+  tahun              String?
+  bulan              String?
+  jenis_client       String?
+  client             String?
+  product_digital_id String?   @db.VarChar(255)
+  skema              String?
+  employment_status  String?
+  nik_metranet       String?
+  // nik_ktp            String?
+  employee_id        String?
+  nilai              String?
+  created_at         DateTime? @db.Timestamp(0)
+  updated_at         DateTime? @db.Timestamp(0)
+
+  job_provider job_provider? @relation(fields: [product_digital_id], references: [id])
+}
+
+model m_d_saltabs {
+  id                          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                     String?
+  name                        String?
+  tahun                       String?
+  bulan                       String?
+  jenis_client                String?
+  client                      String?
+  product_digital_id          String?   @db.VarChar(255)
+  skema                       String?
+  employment_status           String?
+  nik_metranet                String?
+  employee_id                 String?
+  gaji_pokok                  String?
+  tunjangan_posisi            String?
+  tunjangan_kompetensi        String?
+  overtime                    String?
+  rapel_gaji                  String?
+  kompensasi_akhir_kontrak    String?
+  thr                         String?
+  performance_bonus           String?
+  lain_lain                   String?
+  keterangan_lain_lain        String?
+  total_addition              String?
+  potongan_absen              String?
+  pengiriman_fasilitas_kantor String?
+  kriling                     String?
+  other_1                     String?
+  other_2                     String?
+  total_deduction             String?
+  salary                      String?
+  created_at                  DateTime? @db.Timestamp(0)
+  updated_at                  DateTime? @db.Timestamp(0)
+
+  job_provider job_provider? @relation(fields: [product_digital_id], references: [id])
+}
+
+model master_benefits {
+  id           BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  benefit_name String?
+  status       master_benefits_status? @default(Active)
+  created_at   DateTime?               @db.Timestamp(0)
+  updated_at   DateTime?               @db.Timestamp(0)
+
+  job_post_benefit job_post_benefit[]
+}
+
+model master_category {
+  id            String   @id @db.VarChar(255)
+  category_name String?  @db.VarChar(255)
+  createdAt     DateTime @db.DateTime(0)
+  updatedAt     DateTime @db.DateTime(0)
+  type          String?  @db.VarChar(255)
+
+  pretest_modul_detail      pretest_modul_detail[]
+  pretest_modul_detail_used pretest_modul_detail_used[]
+  grade_default             grade_default[]
+  grade_selection           grade_selection[]
+}
+
+model master_education {
+  id                 BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  education_name     String?
+  status             master_education_status? @default(Active)
+  created_at         DateTime?                @db.Timestamp(0)
+  updated_at         DateTime?                @db.Timestamp(0)
+  job_post_education job_post_education[]
+}
+
+model master_experiences {
+  id              BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  experience_name String?
+  status          master_experiences_status? @default(Active)
+  created_at      DateTime?                  @db.Timestamp(0)
+  updated_at      DateTime?                  @db.Timestamp(0)
+  job_post        job_post[]
+}
+
+model master_job_levels {
+  id             BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  job_level_name String?
+  status         master_job_levels_status? @default(Active)
+  created_at     DateTime?                 @db.Timestamp(0)
+  updated_at     DateTime?                 @db.Timestamp(0)
+  job_post       job_post[]
+
+//  employee       employee[]
+}
+
+model master_job_locations {
+  id                BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  job_location_name String?
+  status            master_job_locations_status? @default(Active)
+  created_at        DateTime?                    @db.Timestamp(0)
+  updated_at        DateTime?                    @db.Timestamp(0)
+  job_post          job_post[]
+}
+
+model master_job_specialists {
+  id                  BigInt                         @id @default(autoincrement()) @db.UnsignedBigInt
+  job_specialist_name String?
+  status              master_job_specialists_status? @default(Active)
+  created_at          DateTime?                      @db.Timestamp(0)
+  updated_at          DateTime?                      @db.Timestamp(0)
+
+  job_post job_post[]
+}
+
+model migrations {
+  id        Int    @id @default(autoincrement()) @db.UnsignedInt
+  migration String
+  batch     Int
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model password_resets {
+  email      String
+  token      String
+  created_at DateTime? @db.Timestamp(0)
+
+  @@index([email], map: "password_resets_email_index")
+  @@ignore
+}
+
+model payslip_history {
+  id              String   @id @db.VarChar(255)
+  year            String?  @db.VarChar(5)
+  month           String?  @db.VarChar(20)
+  job_provider_id String?  @db.VarChar(255)
+  employee_id     String?  @db.VarChar(255)
+  file            String?  @db.VarChar(255)
+  createdAt       DateTime @db.DateTime(0)
+  updatedAt       DateTime @db.DateTime(0)
+
+  job_provider job_provider? @relation(fields: [job_provider_id], references: [id])
+  employee     employee?     @relation(fields: [employee_id], references: [id])
+}
+
+model personal_access_tokens {
+  id             BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  tokenable_type String
+  tokenable_id   BigInt    @db.UnsignedBigInt
+  name           String
+  token          String    @unique(map: "personal_access_tokens_token_unique") @db.VarChar(64)
+  abilities      String?   @db.Text
+  last_used_at   DateTime? @db.Timestamp(0)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+
+  @@index([tokenable_type, tokenable_id], map: "personal_access_tokens_tokenable_type_tokenable_id_index")
+}
+
+model pretest_modul_detail {
+  id               String    @id @db.VarChar(255)
+  pretest_modul_id String?   @db.VarChar(255)
+  category_id      String?   @db.VarChar(255)
+  type             String?   @db.VarChar(255)
+  title_test       String?   @db.VarChar(255)
+  instructions     String?   @db.VarChar(255)
+  logo             String?   @db.VarChar(255)
+  duration         String?   @db.VarChar(255)
+  deadline         DateTime? @db.DateTime(0)
+  active           String?   @db.VarChar(255)
+  createdAt        DateTime  @db.DateTime(0)
+  updatedAt        DateTime  @db.DateTime(0)
+  deletedAt        DateTime? @db.DateTime(0)
+
+  freetest_question         freetest_question[]
+  category                  master_category?            @relation(fields: [category_id], references: [id])
+  pretestModul              freetest_modul?             @relation(fields: [pretest_modul_id], references: [id])
+  pretest_modul_detail_used pretest_modul_detail_used[]
+  apply_job_answer          apply_job_answer[]
+  apply_job_score           apply_job_score[]
+  temporary_countdown       temporary_countdown[]
+}
+
+model pretest_modul_detail_used {
+  id                   String   @id @db.VarChar(255)
+  job_post_id          String?  @db.VarChar(255)
+  job_provider_id      String?  @db.VarChar(255)
+  category_id          String?  @db.VarChar(255)
+  pretest_modul_detail String?  @db.VarChar(255)
+  createdAt            DateTime @db.DateTime(0)
+  updatedAt            DateTime @db.DateTime(0)
+  job_specialist_id    BigInt?
+
+  jobPost            job_post?             @relation(fields: [job_post_id], references: [id])
+  jobProvider        job_provider?         @relation(fields: [job_provider_id], references: [id])
+  category           master_category?      @relation(fields: [category_id], references: [id])
+  pretestModulDetail pretest_modul_detail? @relation(fields: [pretest_modul_detail], references: [id])
+}
+
+model pretest_modul_used {
+  id               String   @id @db.VarChar(255)
+  job_provider_id  String?  @db.VarChar(255)
+  job_post_id      String?  @db.VarChar(255)
+  pretest_modul_id String?  @db.VarChar(255)
+  createdAt        DateTime @db.DateTime(0)
+  updatedAt        DateTime @db.DateTime(0)
+
+  jobProvider job_provider? @relation(fields: [job_provider_id], references: [id])
+  jobPost     job_post?     @relation(fields: [job_post_id], references: [id])
+}
+
+model quantitative_score {
+  id                 String   @id @db.VarChar(255)
+  job_post_id        String?  @db.VarChar(255)
+  job_seeker_id      BigInt?
+  quantitative_score String?  @db.VarChar(4)
+  notes              String?  @db.VarChar(255)
+  createdAt          DateTime @db.DateTime(0)
+  updatedAt          DateTime @db.DateTime(0)
+
+  jobPost    job_post?   @relation(fields: [job_post_id], references: [id])
+  job_seeker job_seeker? @relation(fields: [job_seeker_id], references: [user_id])
+}
+
+model remuneration_attachment {
+  id                    String   @id @db.VarChar(255)
+  batch_remuneration_id String?  @db.VarChar(255)
+  files                 String?  @db.VarChar(255)
+  createdAt             DateTime @db.DateTime(0)
+  updatedAt             DateTime @db.DateTime(0)
+}
+
+model remuneration_batch {
+  id                    String        @id @db.VarChar(255)
+  job_provider_id       String?       @unique @db.VarChar(255)
+  bacth_name            String?       @db.VarChar(255)
+  member_jobprovider_id Int?
+  is_status             String?       @db.VarChar(255)
+  createdAt             DateTime      @db.DateTime(0)
+  updatedAt             DateTime      @db.DateTime(0)
+  files                 String?       @db.VarChar(255)
+  note                  String?       @db.VarChar(255)
+  is_revised            String?       @db.VarChar(15)
+  document_setup        String?       @db.VarChar(255)
+  type_setting_document String?       @db.VarChar(255)
+  job_provider          job_provider? @relation(fields: [job_provider_id], references: [id])
+
+  documentTracking    document_tracking[]   @relation("BatchRemunToDocumentTracking")
+  remuneration_detail remuneration_detail[]
+  employee_addition_payment employee_addition_payment[]
+  employee_deduction_payment employee_deduction_payment[]
+}
+
+model remuneration_calculates {
+  id                     BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  type_calculate         String?
+  basic_salary           Float?
+  position_allowance     Float?
+  bpjstk_jkk_company     Float?
+  bpjstk_jkm_company     Float?
+  bpjstk_jht_company     Float?
+  bpjstk_jp_company      Float?
+  premi_bpjskes_company  Float?
+  tax_company            Float?
+  bpjstk_jht_employee    Float?
+  bpjstk_jp_employee     Float?
+  premi_bpjskes_employee Float?
+  created_at             DateTime? @db.Timestamp(0)
+  updated_at             DateTime? @db.Timestamp(0)
+}
+
+model remuneration_detail {
+  id                    String    @id @db.VarChar(255)
+  batch_remuneration_id String?   @db.VarChar(255)
+  request_type          String?   @db.VarChar(255)
+  employee_id           String?   @db.VarChar(255)
+  employee_type         String?   @db.VarChar(255)
+  salary                String?   @db.VarChar(255)
+  start_date            DateTime? @db.DateTime(0)
+  end_date              DateTime? @db.DateTime(0)
+  job_specialist_id     Int?
+  job_level_id          Int?
+  createdAt             DateTime  @db.DateTime(0)
+  updatedAt             DateTime  @db.DateTime(0)
+  process               String?   @default("true") @db.VarChar(255)
+
+  remuneration_batch remuneration_batch? @relation(fields: [batch_remuneration_id], references: [id])
+  employee           employee?           @relation(fields: [employee_id], references: [id])
+}
+
+model remuneration_feedback {
+  id                    Int      @id @default(autoincrement())
+  batch_remuneration_id String?  @db.VarChar(255)
+  type_feedback         String?  @db.VarChar(255)
+  note                  String?  @db.VarChar(255)
+  admin_id              BigInt?
+  createdAt             DateTime @db.DateTime(0)
+  updatedAt             DateTime @db.DateTime(0)
+}
+
+model remuneration_feedback_attachment {
+  id                        Int      @id @default(autoincrement())
+  remunteration_feedback_id Int?
+  file                      String?  @db.VarChar(255)
+  createdAt                 DateTime @db.DateTime(0)
+  updatedAt                 DateTime @db.DateTime(0)
+}
+
+model remuneration_simulation {
+  id                    String   @id @db.VarChar(255)
+  job_provider_id       String?  @db.VarChar(255)
+  batch_remuneration_id String?  @db.VarChar(255)
+  budget_this_month     String?  @db.VarChar(255)
+  budget_count_contract String?  @db.VarChar(255)
+  createdAt             DateTime @db.DateTime(0)
+  updatedAt             DateTime @db.DateTime(0)
+}
+
+model room_message {
+  id              Int       @id @default(autoincrement())
+  type_user       String?   @db.VarChar(255)
+  job_provider_id String?   @db.VarChar(255)
+  sender_id       Int?
+  recipent_id     Int?
+  title           String?   @db.VarChar(255)
+  schedule        DateTime? @db.DateTime(0)
+  status          String?   @db.VarChar(255)
+  createdAt       DateTime  @db.DateTime(0)
+  updatedAt       DateTime  @db.DateTime(0)
+  is_priority     String?   @db.VarChar(255)
+
+  job_provider   job_provider?    @relation(fields: [job_provider_id], references: [id])
+  detail_message detail_message[]
+}
+
+model setup_documents {
+  id                       BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  job_provider_id          String
+  type_document            String?
+  responsible_person       String?
+  responsible_role         String?
+  responsible_level        String?
+  power_of_attorney_number String?
+  power_of_attorney_date   String?
+  consideration            String?   @db.Text
+  clause_5                 String?   @db.Text
+  clause_6                 String?   @db.Text
+  clause_6_2               String?   @db.Text
+  clause_6_3               String?   @db.Text
+  clause_1                 String?   @db.Text
+  clause_9                 String?   @db.Text
+  pasal_1_amandemen        String?   @db.Text
+  pasal_2_amandemen        String?   @db.Text
+  created_at               DateTime? @db.Timestamp(0)
+  updated_at               DateTime? @db.Timestamp(0)
+}
+
+model SettingDocument {
+  id   String @id @db.VarChar(255)
+  type String
+
+  @@map("setting_setup_document")
+}
+
+model temporary_countdown {
+  id                      String    @id @default(uuid()) @db.VarChar(255)
+  job_post_id             String?   @db.VarChar(255)
+  pretest_modul_detail_id String?   @db.VarChar(255)
+  job_seeker_id           BigInt?
+  start_time              DateTime? @db.DateTime(0)
+  end_time                DateTime? @db.DateTime(0)
+  createdAt               DateTime  @db.DateTime(0)
+  updatedAt               DateTime  @db.DateTime(0)
+
+  jobPost            job_post?             @relation(fields: [job_post_id], references: [id])
+  pretestModulDetail pretest_modul_detail? @relation(fields: [pretest_modul_detail_id], references: [id])
+  job_seeker         job_seeker?           @relation(fields: [job_seeker_id], references: [user_id])
+}
+
+model temporary_files {
+  id                         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  employee_id                String
+  detail_remuneration_id     String
+  batch_remuneration_id      String
+  type                       String
+  no_surat                   String?
+  hari                       String?
+  tanggal                    String?
+  bulan                      String?
+  tahun                      String?
+  usia                       String?
+  no_pkwt                    String?
+  tanggal_pkwt               String?
+  no_pkwt_baru               String?
+  durasi_kontrak_bulan_angka String?
+  durasi_kontrak_bulan       String?
+  ruang_lingkup              String?   @db.Text
+  tanggal_hari_ini           String?
+  thp                        String?
+  gaji_pokok_angka           String?
+  gaji_pokok                 String?
+  tunjangan_posisi_angka     String?
+  tunjangan_posisi           String?
+  created_at                 DateTime? @db.Timestamp(0)
+  updated_at                 DateTime? @db.Timestamp(0)
+  employee                   employee? @relation(fields: [employee_id], references: [id])
+  files                      String?       @db.VarChar(255)
+}
+
+model user_access {
+  id           String   @id @default(uuid()) @db.VarChar(255)
+  // user_id      Int?
+  user_id      BigInt?  @unique
+  inbox        String?  @db.VarChar(255)
+  remuneration String?  @db.VarChar(255)
+  createdAt    DateTime @db.DateTime(0)
+  updatedAt    DateTime @db.DateTime(0)
+
+  users users? @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model users {
+  id                BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name              String
+  email             String    @unique(map: "users_email_unique")
+  email_verified_at DateTime? @db.Timestamp(0)
+  password          String
+  remember_token    String?   @db.VarChar(100)
+  created_at        DateTime? @db.Timestamp(0)
+  updated_at        DateTime? @db.Timestamp(0)
+  role              String?
+  job_provider_id   String?   @db.VarChar(255)
+  photo             String?   @db.VarChar(255)
+  admin_id          String?
+  divisi            String?
+  jabatan           String?
+  permissions       String?   @db.Text
+  is_status         String?
+  mitra_id          String?   @db.VarChar(255)
+
+  admin_profiles admin_profiles[]
+  employee       employee[]
+  user_access    user_access[]
+  job_provider   job_provider?    @relation(name: "JobProviderToUsers", fields: [job_provider_id], references: [id])
+  job_seeker     job_seeker?
+   mitra mitra? @relation(fields: [mitra_id], references: [id])
+}
+
+model additional_file_jobseeker {
+  id            BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  job_seeker_id BigInt?
+  file          String?  @db.VarChar(255)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now())
+
+  job_seeker job_seeker? @relation(fields: [job_seeker_id], references: [user_id])
+}
+
+model mitra {
+  id         String   @id @db.VarChar(255)
+  name       String?  @db.VarChar(255)
+  is_active  Boolean? @default(true)
+  created_at DateTime @db.DateTime(0)
+  updated_at DateTime @db.DateTime(0)
+
+   users users[]
+}
+
+enum master_benefits_status {
+  Active
+  Deactive
+}
+
+enum master_education_status {
+  Active
+  Deactive
+}
+
+enum master_experiences_status {
+  Active
+  Deactive
+}
+
+enum master_job_levels_status {
+  Active
+  Deactive
+}
+
+enum master_job_locations_status {
+  Active
+  Deactive
+}
+
+enum master_job_specialists_status {
+  Active
+  Deactive
+}
+
+enum freetest_modul_active {
+  Active
+  Unactive
+}
+
+enum freetest_modul_createdby {
+  job_provider
+  admin
+}
